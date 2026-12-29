@@ -177,9 +177,29 @@ class SetupController extends Controller {
     playing = false;
   }
 
-  Future<bool> scan() => _run(() async {
-    found = await ble.transport.scan();
-  });
+  bool scanning = false;
+  String? scanError;
+
+  /// 찾는 동안에도 이미 나온 장치에 연결할 수 있도록 loading과 따로 둔다.
+  Future<bool> scan() async {
+    if (scanning || _disposed) return false;
+    scanning = true;
+    _notify();
+    try {
+      found = await ble.transport.scan();
+      scanError = null;
+      return true;
+    } on BleException catch (e) {
+      scanError = e.message;
+    } catch (_) {
+      scanError = '장치를 찾지 못했습니다. 다시 시도해 주세요.';
+    } finally {
+      scanning = false;
+      _notify();
+    }
+    return false;
+  }
+
   Future<bool> connect(String id) => _run(() async {
     _reset();
     await ble.transport.connect(id);
@@ -241,6 +261,7 @@ class SetupController extends Controller {
     test!.answer(heard: heard);
     await _play();
   });
+  Future<bool> preview(OutputSetting value) => _run(() => ble.preview(value));
   Future<bool> setOutput(OutputSetting value) => _run(() async {
     await ble.setOutput(value);
     output = value;

@@ -16,6 +16,9 @@ class BleException implements Exception {
     'NOT_ENOUGH_AUDIO' => '경보음이 충분히 녹음되지 않았습니다.',
     'TIMEOUT' => '장치 응답 시간이 초과되었습니다.',
     'CANCELLED' => '등록을 취소했습니다.',
+    'BLUETOOTH_OFF' => '휴대폰의 블루투스를 켜 주세요.',
+    'PERMISSION' => '휴대폰 설정에서 ResQLink의 근처 기기 권한을 허용해 주세요.',
+    'CONNECT_FAILED' => '연결하지 못했습니다. 장치 가까이에서 다시 해 주세요.',
     'DISCONNECTED' => '장치 연결이 끊어졌습니다.',
     _ => '장치 요청을 처리하지 못했습니다.',
   };

@@ -2,28 +2,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// 시안 비교용 화면 묶음. 시안이 정해지면 이 폴더는 지운다.
-class DesignSet {
-  const DesignSet(this.name, this.theme, this.screens);
-  final String name;
-  final ThemeData theme;
-
-  /// 장치 연결, 감지기 소리 등록, 경보음 맞추기, 홈 순서.
-  final List<Widget> screens;
-}
-
-ThemeData baseTheme(ColorScheme scheme, Color background) => ThemeData(
-  colorScheme: scheme,
-  scaffoldBackgroundColor: background,
-  fontFamily: 'Pretendard',
-);
-
 /// 침대 옆 장치. 가운데 큰 버튼, 둘레에 LED 12개.
 class DeviceArt extends StatelessWidget {
   const DeviceArt({
     super.key,
     required this.size,
-    this.light = const Color(0xFF3182F6),
+    this.light = const Color(0xFF2272EB),
     this.body = const Color(0xFFFDFDFE),
     this.shade = const Color(0xFFD9DEE5),
     this.button = const Color(0xFFFF5A4D),

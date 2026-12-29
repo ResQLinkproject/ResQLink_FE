@@ -1,36 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 
-import 'design_preview/common.dart';
-import 'design_preview/toss.dart';
+import 'data/api/api_client.dart';
+import 'data/ble/blue_transport.dart';
+import 'data/ble/fake_device.dart';
+import 'data/session.dart';
+import 'state/controllers.dart';
+import 'ui/app.dart';
 
-final designs = <DesignSet>[cleanDesign, tuneDesign];
+/// 장치 없이 앱을 돌려볼 때: flutter run --dart-define=FAKE_DEVICE=true
+const _fakeDevice = bool.fromEnvironment('FAKE_DEVICE');
 
-void main() => runApp(const DesignPreviewApp());
-
-/// 시안 고르기용 임시 첫 화면. 좌우로 밀면 다음 화면이 나온다.
-class DesignPreviewApp extends StatelessWidget {
-  const DesignPreviewApp({super.key});
-
-  @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: 'ResQLink',
-    debugShowCheckedModeBanner: false,
-    theme: ThemeData(fontFamily: 'Pretendard'),
-    home: Builder(
-      builder: (context) => Scaffold(
-        appBar: AppBar(title: const Text('디자인 시안')),
-        body: ListView(
-          children: [
-            for (final d in designs)
-              ListTile(
-                title: Text(d.name),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => Theme(data: d.theme, child: PageView(children: d.screens))),
-                ),
-              ),
-          ],
-        ),
-      ),
-    ),
-  );
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final api = ApiClient(http.Client(), SecureSessionStore());
+  final session = SessionController(api);
+  await session.restore();
+  runApp(ResQLinkApp(
+    api: api,
+    session: session,
+    transport: () => _fakeDevice ? (FakeDevice()..enterSetup()) : BlueTransport(),
+  ));
 }

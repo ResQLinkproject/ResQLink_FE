@@ -1,17 +1,15 @@
-# resqlink_app
+# ResQLink 앱
 
-A new Flutter project.
+Flutter 앱(Android 우선). 서버, 장치와의 통신 규격은 ResQLink_BE 저장소의 `docs/contract.md`에 있다.
 
-## Getting Started
+```
+flutter test                     # 테스트
+flutter test --update-goldens    # 화면을 바꾼 뒤 test/ui/screens 캡처 갱신
 
-This project is a starting point for a Flutter application.
+# 에뮬레이터에서, PC에 띄운 서버와 가짜 장치로 실행
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8091 --dart-define=FAKE_DEVICE=true
+```
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- 배포판은 `https` 서버에만 접속한다.
+- 프로젝트 경로에 한글이 있으면 `flutter analyze`가 멈춘다. 대신 `dart analyze lib test`를 쓴다.
+- 글꼴 Pretendard는 SIL Open Font License 1.1을 따른다.

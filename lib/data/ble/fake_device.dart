@@ -19,6 +19,7 @@ class FakeDevice implements BleTransport {
   Timer? _registration, _sound, _mode;
   bool setupMode = false;
   void Function(List<int>)? onWrite;
+  Duration registrationDelay = const Duration(milliseconds: 50);
   void enterSetup() {
     setupMode = true;
     _mode?.cancel();
@@ -116,7 +117,7 @@ class FakeDevice implements BleTransport {
         preview = null;
       case 'alarm.register':
         if (_registration?.isActive == true) return reply('BUSY');
-        _registration = Timer(const Duration(milliseconds: 50), () {
+        _registration = Timer(registrationDelay, () {
           final code = storageError ? 'STORAGE_ERROR' : registrationError;
           if (code == null) alarmRegistered = true;
           _send({

@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 
+import 'ble_client.dart';
 import 'transport.dart';
 
 class BlueTransport implements BleTransport {
@@ -17,6 +19,23 @@ class BlueTransport implements BleTransport {
   Stream<List<int>> get notifications => _notifications.stream;
   @override
   Future<List<Peripheral>> scan() async {
+    final state = await FlutterBluePlus.adapterState
+        .firstWhere((s) => s != BluetoothAdapterState.unknown)
+        .timeout(
+          const Duration(seconds: 3),
+          onTimeout: () => BluetoothAdapterState.unknown,
+        );
+    if (state == BluetoothAdapterState.unauthorized) {
+      throw const BleException('PERMISSION');
+    }
+    if (state != BluetoothAdapterState.on) {
+      if (!Platform.isAndroid) throw const BleException('BLUETOOTH_OFF');
+      try {
+        await FlutterBluePlus.turnOn();
+      } catch (_) {
+        throw const BleException('BLUETOOTH_OFF');
+      }
+    }
     final results = <String, Peripheral>{};
     final sub = FlutterBluePlus.onScanResults.listen((batch) {
       for (final item in batch) {
@@ -28,7 +47,11 @@ class BlueTransport implements BleTransport {
       }
     });
     try {
-      await FlutterBluePlus.startScan(timeout: const Duration(seconds: 5));
+      try {
+        await FlutterBluePlus.startScan(timeout: const Duration(seconds: 3));
+      } catch (_) {
+        throw const BleException('PERMISSION');
+      }
       await FlutterBluePlus.isScanning.where((v) => !v).first;
       return results.values.toList();
     } finally {
@@ -38,6 +61,7 @@ class BlueTransport implements BleTransport {
 
   @override
   Future<void> connect(String id) async {
+    await FlutterBluePlus.stopScan();
     if (_device != null) await disconnect();
     final device = _device = BluetoothDevice.fromId(id);
     try {
@@ -61,7 +85,7 @@ class BlueTransport implements BleTransport {
       _connection.add(true);
     } catch (_) {
       await disconnect();
-      rethrow;
+      throw const BleException('CONNECT_FAILED');
     }
   }
 
