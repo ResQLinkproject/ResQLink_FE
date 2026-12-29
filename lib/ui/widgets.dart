@@ -18,7 +18,8 @@ final appTheme = ThemeData(
 const _titleStyle = TextStyle(fontSize: 28, height: 1.35, fontWeight: FontWeight.w700, color: AppColors.ink, letterSpacing: -.4);
 const bodyStyle = TextStyle(fontSize: 18, height: 1.45, color: AppColors.sub);
 
-/// 한글은 기본으로 글자마다 줄이 바뀔 수 있어서, 띄어쓰기에서만 바뀌게 한다.
+/// 한글은 기본으로 글자마다 줄이 바뀔 수 있어서 띄어쓰기에서만 바뀌게 하고,
+/// 마지막 줄에 한 단어만 남지 않도록 줄 길이를 비슷하게 맞춘다.
 class WordText extends StatelessWidget {
   const WordText(this.text, {super.key, this.style, this.textAlign});
   final String text;
@@ -26,12 +27,36 @@ class WordText extends StatelessWidget {
   final TextAlign? textAlign;
 
   @override
-  Widget build(BuildContext context) => Text(
-    text.replaceAllMapped(RegExp(r'(\S)(?=\S)'), (m) => '${m[1]}\u2060'),
-    semanticsLabel: text,
-    textAlign: textAlign,
-    style: style,
-  );
+  Widget build(BuildContext context) {
+    final joined = text.replaceAllMapped(RegExp(r'(\S)(?=\S)'), (m) => '${m[1]}\u2060');
+    return LayoutBuilder(
+      builder: (context, box) => ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: _balancedWidth(context, joined, box.maxWidth)),
+        child: Text(joined, semanticsLabel: text, textAlign: textAlign, style: style),
+      ),
+    );
+  }
+
+  double _balancedWidth(BuildContext context, String joined, double max) {
+    final painter = TextPainter(
+      text: TextSpan(text: joined, style: DefaultTextStyle.of(context).style.merge(style)),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    );
+    int lines(double width) => (painter..layout(maxWidth: width)).computeLineMetrics().length;
+    final count = lines(max);
+    var low = 0.0, high = max;
+    while (count > 1 && high - low > 1) {
+      final mid = (low + high) / 2;
+      if (lines(mid) > count) {
+        low = mid;
+      } else {
+        high = mid;
+      }
+    }
+    painter.dispose();
+    return high;
+  }
 }
 
 /// 한 화면에 할 일 하나. 제목, 내용, 아래쪽 버튼.
@@ -305,7 +330,8 @@ class ChoiceButtons extends StatelessWidget {
 
 /// 누르면 다음 화면으로 가는 줄.
 class MenuRow extends StatelessWidget {
-  const MenuRow({super.key, required this.title, this.sub, this.icon, this.onTap});
+  const MenuRow({super.key, required this.title, this.sub, this.icon, this.onTap, this.subLines = 1});
+  final int subLines;
   final String title;
   final String? sub;
   final IconData? icon;
@@ -333,11 +359,14 @@ class MenuRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title, style: const TextStyle(fontSize: 19, height: 1.35, fontWeight: FontWeight.w600, color: AppColors.ink)),
-                if (sub != null) Text(sub!, style: const TextStyle(fontSize: 16, height: 1.4, color: AppColors.sub)),
+                if (sub != null)
+                  Text(sub!, maxLines: subLines, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, height: 1.4, color: AppColors.sub)),
               ],
             ),
           ),
-          if (onTap != null) const Icon(Icons.chevron_right_rounded, color: AppColors.faint, size: 26),
+          // 아이콘 안쪽 여백만큼 밀어서 화살표 끝을 버튼 오른쪽 끝에 맞춘다.
+          if (onTap != null)
+            Transform.translate(offset: const Offset(8, 0), child: const Icon(Icons.chevron_right_rounded, color: AppColors.faint, size: 26)),
         ],
       ),
     ),

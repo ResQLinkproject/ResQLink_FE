@@ -30,7 +30,7 @@ class ApiClient {
     try {
       _session.value = await store.read();
     } catch (_) {
-      throw const ApiException('STORAGE', '로그인 정보를 읽지 못했습니다.');
+      throw const ApiException('STORAGE', '로그인 정보를 읽지 못했어요.');
     }
   }
 
@@ -39,7 +39,7 @@ class ApiClient {
     try {
       await store.clear();
     } catch (_) {
-      throw const ApiException('STORAGE', '저장된 로그인 정보를 삭제하지 못했습니다.');
+      throw const ApiException('STORAGE', '로그아웃하지 못했어요.');
     }
   }
 
@@ -53,7 +53,7 @@ class ApiClient {
   }) async {
     final current = session.value;
     if (auth && current == null) {
-      throw const ApiException('UNAUTHORIZED', '로그인이 필요합니다.');
+      throw const ApiException('UNAUTHORIZED', '로그인해주세요.');
     }
     int? status;
     try {
@@ -62,7 +62,7 @@ class ApiClient {
       final secure =
           base?.scheme == 'https' || (kDebugMode && base?.scheme == 'http');
       if (base == null || !secure || base.host.isEmpty) {
-        throw const ApiException('BASE_URL', '서버 주소 설정을 확인해 주세요.');
+        throw const ApiException('BASE_URL', '서버 주소 설정을 확인해주세요.');
       }
       final uri = base.replace(
         path:
@@ -97,7 +97,7 @@ class ApiClient {
           code,
           msg is String && RegExp('[가-힣]').hasMatch(msg)
               ? msg
-              : '요청을 처리하지 못했습니다.',
+              : '요청을 처리하지 못했어요.',
           status,
         );
       }
@@ -105,18 +105,18 @@ class ApiClient {
         throw const FormatException();
       }
       if (auth && !identical(current, session.value)) {
-        throw ApiException('SESSION_CHANGED', '로그인 정보가 변경되었습니다.', status);
+        throw ApiException('SESSION_CHANGED', '로그인 정보가 바뀌었어요.', status);
       }
       return parse(j);
     } on ApiException {
       rethrow;
     } on TimeoutException {
-      throw const ApiException('TIMEOUT', '서버 응답 시간이 초과되었습니다.');
+      throw const ApiException('TIMEOUT', '서버가 대답하지 않아요.');
     } catch (_) {
       if (status == null) {
-        throw const ApiException('OFFLINE', '인터넷 연결을 확인해 주세요.');
+        throw const ApiException('OFFLINE', '인터넷 연결을 확인해주세요.');
       }
-      throw ApiException('INVALID_RESPONSE', '서버 응답을 확인할 수 없습니다.', status);
+      throw ApiException('INVALID_RESPONSE', '서버에 문제가 생겼어요.', status);
     }
   }
 
@@ -131,7 +131,7 @@ class ApiClient {
     try {
       await store.save(value);
     } catch (_) {
-      throw const ApiException('STORAGE', '로그인 정보를 저장하지 못했습니다.');
+      throw const ApiException('STORAGE', '로그인 정보를 저장하지 못했어요.');
     }
     _session.value = value;
   }
@@ -192,7 +192,7 @@ class ApiClient {
     int limit = 50,
   }) {
     if (limit < 1 || limit > 100) {
-      throw const ApiException('INVALID_REQUEST', '조회 개수는 1~100개로 설정해 주세요.');
+      throw const ApiException('INVALID_REQUEST', '한 번에 100개까지 볼 수 있어요.');
     }
     return _call(
       'GET',

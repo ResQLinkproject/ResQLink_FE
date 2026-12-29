@@ -24,7 +24,7 @@ void main() {
       Validation.guardians([Guardian('가', g.phoneNumber, ' ')]),
       isNotNull,
     );
-    expect(Validation.field('가' * 201, '주소', 200), isNotNull);
+    expect(Validation.field('가' * 201, 200), isNotNull);
     expect(
       EventType.parse('EMERGENCY_REPORT_SIMULATED'),
       EventType.emergencyReportSimulated,

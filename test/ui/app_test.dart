@@ -130,7 +130,7 @@ void main() {
     await shot(tester, '01-첫화면');
     await tap(tester, '시작하기');
     await tap(tester, '다음');
-    expect(find.textContaining('이름 항목은'), findsOneWidget);
+    expect(find.text('비어 있어요. 채워주세요.'), findsOneWidget);
     for (final (i, value) in ['홍길동', '75', '대전 유성구 OO로 10, 101동 1001호', '01012345678', 'password1'].indexed) {
       await tester.enterText(find.byType(TextField), value);
       if (i == 3) await shot(tester, '02-가입');
@@ -150,41 +150,39 @@ void main() {
     await tap(tester, '장치 연결하기');
     await shot(tester, '05-장치찾기');
     await tap(tester, '연결하기');
-    await shot(tester, '06-장소');
-    await tap(tester, '다음');
     expect(backend.devices.single['name'], '침실');
 
     await tap(tester, '듣기 시작');
-    expect(find.bySemanticsLabel(RegExp('버튼을 3초간')), findsOneWidget);
-    await shot(tester, '07-설정모드-꺼짐');
+    expect(find.bySemanticsLabel(RegExp('버튼을 3초 동안')), findsOneWidget);
+    await shot(tester, '06-설정모드-꺼짐');
     fake.enterSetup();
     fake.registrationDelay = const Duration(seconds: 5);
     await tap(tester, '다시 듣기');
-    await shot(tester, '08-감지기-듣는중');
+    await shot(tester, '07-감지기-듣는중');
     await tester.pump(const Duration(seconds: 5));
     await settle(tester);
     expect(find.text('화재감지기 소리를\n기억했어요'), findsOneWidget);
     await tap(tester, '다음');
 
-    await shot(tester, '09-검사-안내');
+    await shot(tester, '08-검사-안내');
     await tap(tester, '시작하기');
     for (var i = 0; find.text('소리가 들리나요?').evaluate().isNotEmpty; i++) {
-      if (i == 4) await shot(tester, '10-검사');
+      if (i == 4) await shot(tester, '09-검사');
       final p = fake.preview;
       // 높은 소리일수록 안 들리는 사람
       final heard = p != null && p.volume >= (p.frequency <= 400 ? 18 : p.frequency <= 520 ? 9 : p.frequency / 45);
       await tap(tester, heard ? '들려요' : '안 들려요');
     }
     expect(find.text('520 Hz 소리로\n깨워드릴게요'), findsOneWidget);
-    await shot(tester, '11-결과');
+    await shot(tester, '10-결과');
     await tap(tester, '다음');
-    await shot(tester, '12-크기');
+    await shot(tester, '11-크기');
     await tap(tester, '장치에서 들어보기');
     expect(fake.preview?.volume, 80);
     await tester.drag(find.byType(Slider), const Offset(300, 0));
     await tap(tester, '이 소리로 정하기');
     expect((fake.output.frequency, fake.output.volume), (520, 100));
-    await shot(tester, '13-완료');
+    await shot(tester, '12-완료');
     await tap(tester, '확인');
     expect(find.text('장치가 연결돼 있어요'), findsOneWidget);
     await close(tester);
@@ -192,12 +190,12 @@ void main() {
 
   testWidgets('홈, 내 정보, 보호자, 기록', (tester) async {
     await launch(tester, loggedIn: true);
-    await shot(tester, '14-홈');
+    await shot(tester, '13-홈');
     await tap(tester, '불이 나면 연락할 사람');
-    await shot(tester, '15-연락할사람');
+    await shot(tester, '14-연락할사람');
     await tap(tester, '김영희');
     await tap(tester, '지우기');
-    await shot(tester, '16-지우기확인');
+    await shot(tester, '15-지우기확인');
     await tap(tester, '지우기');
     expect(backend.user!['guardians'], hasLength(1));
     expect(find.text('김영희'), findsNothing);
@@ -205,11 +203,11 @@ void main() {
     await settle(tester);
     await tester.tap(find.byTooltip('내 정보'));
     await settle(tester);
-    await shot(tester, '17-내정보');
+    await shot(tester, '16-내정보');
     await tap(tester, '침실 장치');
     await tap(tester, '지난 기록');
     expect(find.text('화재 경보가 울렸어요'), findsOneWidget);
-    await shot(tester, '18-기록');
+    await shot(tester, '17-기록');
     await tester.tap(find.byTooltip('뒤로'));
     await settle(tester);
     await tap(tester, '연결 끊기');
@@ -223,8 +221,8 @@ void main() {
     backend.devices.single['connected'] = false;
     await tester.pump(const Duration(seconds: 30));
     await settle(tester);
-    expect(find.text('침실 장치가\n연결되지 않았어요'), findsOneWidget);
-    await shot(tester, '19-홈-끊김');
+    expect(find.text('장치 연결이\n끊어졌어요'), findsOneWidget);
+    await shot(tester, '18-홈-끊김');
     backend.offline = true;
     await tester.pump(const Duration(seconds: 30));
     await settle(tester);
@@ -281,6 +279,18 @@ void main() {
     await tap(tester, '기본 소리로 정하기');
     await tap(tester, '이 소리로 정하기');
     expect(find.text('준비가 끝났어요'), findsOneWidget);
+    await close(tester);
+  });
+
+  testWidgets('내 장치가 아니면 설정하지 않는다', (tester) async {
+    await launch(tester, loggedIn: true);
+    backend.devices.single['deviceId'] = 'RQ-0002';
+    await tester.pump(const Duration(seconds: 30));
+    await settle(tester);
+    await tap(tester, '경보음 바꾸기');
+    await tap(tester, '연결하기');
+    expect(find.bySemanticsLabel(RegExp('RQ-0002를 골라주세요')), findsOneWidget);
+    expect(backend.devices, hasLength(1));
     await close(tester);
   });
 

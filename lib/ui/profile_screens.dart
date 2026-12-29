@@ -8,10 +8,10 @@ import 'guardian_form.dart';
 import 'widgets.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key, required this.profile, required this.devices, required this.onAddDevice});
+  const ProfileScreen({super.key, required this.profile, required this.devices, required this.onConnect});
   final ProfileController profile;
   final DevicesController devices;
-  final VoidCallback onAddDevice;
+  final VoidCallback onConnect;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -21,19 +21,41 @@ class ProfileScreen extends StatelessWidget {
       return StepPage(
         title: '내 정보',
         error: user == null ? profile.error : null,
-        actions: [if (user == null) AppButton('다시 불러오기', busy: profile.loading, onTap: profile.load)],
+        actions: [
+          if (user == null) AppButton('다시 불러오기', busy: profile.loading, onTap: profile.load),
+          Center(
+            child: TextButton(
+              onPressed: Services.of(context).session.logout,
+              style: TextButton.styleFrom(foregroundColor: AppColors.sub, minimumSize: const Size(120, 52)),
+              child: const Text('로그아웃', style: TextStyle(fontFamily: 'Pretendard', fontSize: 17, fontWeight: FontWeight.w500)),
+            ),
+          ),
+        ],
         children: [
           const SizedBox(height: 16),
           if (user != null) ...[
-            MenuRow(title: '${user.name}, ${user.age}세', sub: '${user.address}\n${user.phoneNumber}', onTap: () => context.push(EditProfileScreen(profile: profile))),
-            MenuRow(title: '불이 나면 연락할 사람', sub: user.guardians.map((g) => g.name).join(', '), onTap: () => context.push(GuardiansScreen(profile: profile))),
+            MenuRow(
+              icon: Icons.person_rounded,
+              title: '${user.name}, ${user.age}세',
+              sub: user.address,
+              onTap: () => context.push(EditProfileScreen(profile: profile)),
+            ),
+            MenuRow(
+              icon: Icons.call_rounded,
+              title: '불이 나면 연락할 사람',
+              sub: user.guardians.map((g) => g.name).join(', '),
+              onTap: () => context.push(GuardiansScreen(profile: profile)),
+            ),
           ],
-          const Divider(height: 33, color: AppColors.track),
           for (final d in devices.devices)
-            MenuRow(title: '${d.name} 장치', sub: d.deviceId, onTap: () => context.push(DeviceScreen(device: d, devices: devices))),
-          MenuRow(title: '장치 추가하기', onTap: onAddDevice),
-          const Divider(height: 33, color: AppColors.track),
-          MenuRow(title: '로그아웃', onTap: Services.of(context).session.logout),
+            MenuRow(
+              icon: Icons.notifications_rounded,
+              title: '침실 장치',
+              sub: d.deviceId,
+              onTap: () => context.push(DeviceScreen(device: d, devices: devices)),
+            ),
+          if (devices.devices.isEmpty && devices.error == null)
+            MenuRow(icon: Icons.notifications_rounded, title: '장치 연결하기', sub: '침대 옆에 두는 장치', onTap: onConnect),
         ],
       );
     },
@@ -66,9 +88,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   Future<void> _save() async {
     setState(() {
-      _nameError = Validation.field(_name.text, '이름');
+      _nameError = Validation.field(_name.text);
       _ageError = Validation.age(_age.text);
-      _addressError = Validation.field(_address.text, '주소', 200);
+      _addressError = Validation.field(_address.text, 200);
     });
     if (_nameError != null || _ageError != null || _addressError != null) return;
     _submitted = true;
@@ -198,13 +220,13 @@ class DeviceScreen extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: devices,
     builder: (context, _) => StepPage(
-      title: '${device.name} 장치',
+      title: '침실 장치',
       sub: device.deviceId,
       error: devices.error,
       children: [
         const SizedBox(height: 16),
-        MenuRow(title: '지난 기록', onTap: () => context.push(HistoryScreen(deviceId: device.deviceId))),
-        MenuRow(title: '연결 끊기', onTap: devices.loading ? null : () => _unlink(context)),
+        MenuRow(icon: Icons.history_rounded, title: '지난 기록', onTap: () => context.push(HistoryScreen(deviceId: device.deviceId))),
+        MenuRow(icon: Icons.link_off_rounded, title: '연결 끊기', onTap: devices.loading ? null : () => _unlink(context)),
       ],
     ),
   );
@@ -239,6 +261,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     EventType.noResponse => ('응답이 없었어요', null),
     EventType.guardianNotified => ('보호자에게 연락했어요', null),
     EventType.guardianNotifyFailed => ('보호자에게 연락하지 못했어요', null),
+    EventType.guardianConfirmed => ('보호자가 연락을 확인했어요', null),
     EventType.emergencyReportSimulated => ('119 모의 신고를 남겼어요', '실제로 신고되지는 않았어요'),
     EventType.deviceError => ('장치에 이상이 있어요', null),
     EventType.communicationError => ('장치 연결이 끊겼어요', null),

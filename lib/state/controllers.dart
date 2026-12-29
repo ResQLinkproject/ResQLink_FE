@@ -32,7 +32,7 @@ abstract class Controller extends ChangeNotifier {
     } on BleException catch (e) {
       error = e.message;
     } catch (_) {
-      error = '작업을 완료하지 못했습니다. 다시 시도해 주세요.';
+      error = '잘 안 됐어요. 다시 해주세요.';
     } finally {
       loading = false;
       _notify();
@@ -72,8 +72,8 @@ class SessionController extends Controller {
       Validation.mobile(phoneNumber) ??
           Validation.password(password) ??
           Validation.age('$age') ??
-          Validation.field(name, '이름') ??
-          Validation.field(address, '주소', 200) ??
+          Validation.field(name) ??
+          Validation.field(address, 200) ??
           Validation.guardians(guardians),
     );
     return api.register(
@@ -104,9 +104,9 @@ class ProfileController extends Controller {
     String? address,
     List<Guardian>? guardians,
   }) => _run(() async {
-    if (name != null) _validate(Validation.field(name, '이름'));
+    if (name != null) _validate(Validation.field(name));
     if (age != null) _validate(Validation.age('$age'));
-    if (address != null) _validate(Validation.field(address, '주소', 200));
+    if (address != null) _validate(Validation.field(address, 200));
     if (guardians != null) _validate(Validation.guardians(guardians));
     await api.edit(
       name: name,
@@ -192,7 +192,7 @@ class SetupController extends Controller {
     } on BleException catch (e) {
       scanError = e.message;
     } catch (_) {
-      scanError = '장치를 찾지 못했습니다. 다시 시도해 주세요.';
+      scanError = '장치를 찾지 못했어요. 다시 해주세요.';
     } finally {
       scanning = false;
       _notify();
@@ -214,7 +214,7 @@ class SetupController extends Controller {
       _notify();
       return true;
     } catch (_) {
-      error = '연결을 해제하지 못했습니다.';
+      error = '연결을 끊지 못했어요.';
       _notify();
       return false;
     }
@@ -231,7 +231,7 @@ class SetupController extends Controller {
       await ble.cancelAlarm();
       return true;
     } catch (_) {
-      error = '등록을 취소하지 못했습니다.';
+      error = '취소하지 못했어요.';
       _notify();
       return false;
     }

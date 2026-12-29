@@ -14,7 +14,7 @@ import 'widgets.dart';
 
 enum SetupGoal { all, sound, detector }
 
-enum _Step { connect, name, detector, intro, listen, result, volume, done }
+enum _Step { connect, detector, intro, listen, result, volume, done }
 
 /// 장치 연결부터 경보음 맞추기까지. 연결을 유지해야 해서 한 화면 안에서 단계를 바꾼다.
 class SetupFlow extends StatefulWidget {
@@ -29,12 +29,10 @@ class SetupFlow extends StatefulWidget {
 }
 
 class _SetupFlowState extends State<SetupFlow> {
-  static const _places = ['침실', '거실', '작은방', '기타'];
   late final SetupController _c = SetupController(Services.of(context).api, BleClient(Services.of(context).transport()));
   _Step _step = _Step.connect;
   Timer? _rescan;
   String? _picked;
-  String _place = _places.first;
   bool _registered = false;
   int _plays = 0, _hz = HearingTest.defaultHz, _volume = 80;
 
@@ -69,13 +67,16 @@ class _SetupFlowState extends State<SetupFlow> {
     _rescan?.cancel();
     _volume = (_c.output?.volume ?? 80).clamp(50, 100);
     _registered = false;
-    _go(widget.known.any((d) => d.deviceId == _c.info?.deviceId) ? _afterName : _Step.name);
-  }
-
-  _Step get _afterName => widget.goal == SetupGoal.sound ? _Step.intro : _Step.detector;
-
-  Future<void> _link() async {
-    if (await _c.link(_place) && mounted) _go(_afterName);
+    final id = _c.info!.deviceId;
+    if (widget.known.isEmpty) {
+      // 장치는 침실에 하나만 둔다.
+      if (!await _c.link('침실') || !mounted) return;
+    } else if (widget.known.every((d) => d.deviceId != id)) {
+      await _c.disconnect();
+      if (mounted) setState(() => _c.error = '다른 장치예요. ${widget.known.first.deviceId}를 골라주세요.');
+      return;
+    }
+    _go(widget.goal == SetupGoal.sound ? _Step.intro : _Step.detector);
   }
 
   Future<void> _register() async {
@@ -122,7 +123,6 @@ class _SetupFlowState extends State<SetupFlow> {
         if (offline) return _disconnected();
         return switch (_step) {
           _Step.connect => _connectPage(),
-          _Step.name => _namePage(),
           _Step.detector => _detectorPage(),
           _Step.intro => _introPage(),
           _Step.listen => _listenPage(),
@@ -136,7 +136,7 @@ class _SetupFlowState extends State<SetupFlow> {
 
   Widget _disconnected() => StepPage(
     title: '장치와 연결이\n끊어졌어요',
-    sub: '휴대폰을 장치 가까이 두고 다시 연결해 주세요',
+    sub: '휴대폰을 장치 가까이 두고 다시 연결해주세요',
     actions: [
       AppButton('다시 연결하기', onTap: () {
         _go(_Step.connect);
@@ -148,7 +148,7 @@ class _SetupFlowState extends State<SetupFlow> {
 
   Widget _connectPage() => StepPage(
     title: '연결할 장치를\n골라주세요',
-    sub: '장치의 버튼을 3초 누르고 기다려 주세요',
+    sub: '장치 버튼을 3초 동안 누르고 기다려주세요',
     error: _c.error ?? _c.scanError,
     actions: [
       if (_c.scanError != null)
@@ -202,14 +202,6 @@ class _SetupFlowState extends State<SetupFlow> {
       ),
     );
   }
-
-  Widget _namePage() => StepPage(
-    title: '장치를 어디에\n두셨나요?',
-    sub: '주무시는 자리 바로 옆이 가장 좋아요',
-    error: _c.error,
-    actions: [AppButton('다음', busy: _c.loading, onTap: _link)],
-    children: [ChoiceButtons(label: '장소', options: _places, value: _place, onChanged: (v) => setState(() => _place = v))],
-  );
 
   Widget _detectorPage() {
     if (_registered) {
@@ -387,10 +379,10 @@ class _SetupFlowState extends State<SetupFlow> {
     children: const [
       SizedBox(height: 28),
       Center(child: DeviceArt(size: 200)),
-      SizedBox(height: 32),
-      _Tip(Icons.directions_run_rounded, '불이 났다면 버튼은 그냥 두고 바로 대피하세요. 보호자에게는 저절로 연락이 가요'),
-      _Tip(Icons.phone_disabled_rounded, '잘못 울린 거라면 버튼을 두 번 눌러주세요. 보호자에게 연락하지 않아요'),
-      _Tip(Icons.volume_off_rounded, '한 번만 누르면 소리만 꺼지고 연락은 가요'),
+      SizedBox(height: 24),
+      MenuRow(icon: Icons.directions_run_rounded, title: '불이 났다면 바로 대피하세요', sub: '버튼을 안 눌러도 보호자에게 연락이 가요', subLines: 3),
+      MenuRow(icon: Icons.phone_disabled_rounded, title: '잘못 울렸다면 두 번 누르세요', sub: '보호자에게 연락하지 않아요', subLines: 3),
+      MenuRow(icon: Icons.volume_off_rounded, title: '한 번만 누르면 소리만 꺼져요', sub: '보호자에게는 연락이 가요', subLines: 3),
     ],
   );
 }

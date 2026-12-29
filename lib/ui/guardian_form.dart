@@ -13,7 +13,7 @@ class GuardianInput {
   String? relationship, nameError, phoneError, relationshipError;
 
   Guardian? validate() {
-    nameError = Validation.field(name.text, '이름');
+    nameError = Validation.field(name.text);
     phoneError = Validation.phone(phone.text);
     relationshipError = relationship == null ? '어떤 사이인지 골라주세요.' : null;
     if (nameError != null || phoneError != null || relationshipError != null) return null;

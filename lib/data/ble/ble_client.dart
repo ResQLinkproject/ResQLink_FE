@@ -9,18 +9,18 @@ class BleException implements Exception {
   final String code;
   const BleException(this.code);
   String get message => switch (code) {
-    'SETUP_MODE_REQUIRED' => '장치 버튼을 3초간 눌러 설정 모드를 켜 주세요.',
-    'INVALID_VALUE' => '주파수와 음량을 확인해 주세요.',
-    'STORAGE_ERROR' => '장치에 저장하지 못했습니다.',
-    'BUSY' => '장치가 사용 중입니다.',
-    'NOT_ENOUGH_AUDIO' => '경보음이 충분히 녹음되지 않았습니다.',
-    'TIMEOUT' => '장치 응답 시간이 초과되었습니다.',
-    'CANCELLED' => '등록을 취소했습니다.',
-    'BLUETOOTH_OFF' => '휴대폰의 블루투스를 켜 주세요.',
-    'PERMISSION' => '휴대폰 설정에서 ResQLink의 근처 기기 권한을 허용해 주세요.',
-    'CONNECT_FAILED' => '연결하지 못했습니다. 장치 가까이에서 다시 해 주세요.',
-    'DISCONNECTED' => '장치 연결이 끊어졌습니다.',
-    _ => '장치 요청을 처리하지 못했습니다.',
+    'SETUP_MODE_REQUIRED' => '장치 버튼을 3초 동안 눌러주세요.',
+    'INVALID_VALUE' => '이 소리는 쓸 수 없어요.',
+    'STORAGE_ERROR' => '장치에 저장하지 못했어요.',
+    'BUSY' => '장치가 다른 일을 하고 있어요.',
+    'NOT_ENOUGH_AUDIO' => '소리를 충분히 듣지 못했어요.',
+    'TIMEOUT' => '장치가 대답하지 않아요.',
+    'CANCELLED' => '등록을 취소했어요.',
+    'BLUETOOTH_OFF' => '휴대폰 블루투스를 켜주세요.',
+    'PERMISSION' => '휴대폰 설정에서 ResQLink의 근처 기기 권한을 허용해주세요.',
+    'CONNECT_FAILED' => '연결하지 못했어요. 장치 가까이에서 다시 해주세요.',
+    'DISCONNECTED' => '장치와 연결이 끊어졌어요.',
+    _ => '장치가 요청을 처리하지 못했어요.',
   };
   @override
   String toString() => message;

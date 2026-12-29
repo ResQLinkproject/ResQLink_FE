@@ -58,6 +58,7 @@ enum EventType {
   noResponse,
   guardianNotified,
   guardianNotifyFailed,
+  guardianConfirmed,
   emergencyReportSimulated,
   deviceError,
   communicationError,

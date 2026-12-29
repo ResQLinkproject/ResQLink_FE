@@ -93,7 +93,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       tooltip: '내 정보',
                       iconSize: 29,
                       constraints: const BoxConstraints(minWidth: 52, minHeight: 52),
-                      onPressed: () => context.push(ProfileScreen(profile: _profile, devices: _devices, onAddDevice: () => _setup(SetupGoal.all))),
+                      onPressed: () => context.push(ProfileScreen(profile: _profile, devices: _devices, onConnect: () => _setup(SetupGoal.all))),
                       icon: const Icon(Icons.person_rounded, color: AppColors.icon),
                     ),
                   ],
@@ -167,10 +167,10 @@ class _Status extends StatelessWidget {
     // 확인하지 못했을 때 마지막 상태를 보여주면 괜찮다고 오해할 수 있다.
     final (title, sub) = switch (null) {
       _ when error != null => ('장치 상태를\n확인하지 못했어요', error),
-      _ when devices.isEmpty => ('아직 연결된\n장치가 없어요', '침대 옆에 둘 장치를 연결해 주세요'),
-      _ when lost.isEmpty => (devices.length == 1 ? '장치가 연결돼 있어요' : '장치 ${devices.length}대가\n연결돼 있어요', null),
-      _ when lost.first.lastSeenAt == null => ('장치 신호를\n기다리고 있어요', '장치의 전원을 확인해 주세요'),
-      _ => ('${lost.first.name} 장치가\n연결되지 않았어요', '전원이 켜져 있는지 확인해 주세요'),
+      _ when devices.isEmpty => ('아직 연결된\n장치가 없어요', '침대 옆에 둘 장치를 연결해주세요'),
+      _ when lost.isEmpty => ('장치가 연결돼 있어요', null),
+      _ when lost.first.lastSeenAt == null => ('장치 신호를\n기다리고 있어요', '장치의 전원을 확인해주세요'),
+      _ => ('장치 연결이\n끊어졌어요', '전원이 켜져 있는지 확인해주세요'),
     };
     return Column(
       children: [

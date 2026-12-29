@@ -45,7 +45,7 @@ class _LoginScreenState extends State<LoginScreen> {
   void _login() {
     setState(() {
       _phoneError = Validation.mobile(_phone.text);
-      _passwordError = _password.text.isEmpty ? '비밀번호를 입력해 주세요.' : null;
+      _passwordError = _password.text.isEmpty ? '비밀번호를 입력해주세요.' : null;
     });
     if (_phoneError != null || _passwordError != null) return;
     _submitted = true;
@@ -98,9 +98,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   void _next() {
     final error = switch (_step) {
-      0 => Validation.field(_name.text, '이름'),
+      0 => Validation.field(_name.text),
       1 => Validation.age(_age.text),
-      2 => Validation.field(_address.text, '주소', 200),
+      2 => Validation.field(_address.text, 200),
       3 => Validation.mobile(_phone.text),
       4 => Validation.password(_password.text),
       _ => null,
