@@ -91,6 +91,7 @@ class BleClient {
               j['alarmRegistered'] is! bool)) {
         return;
       }
+      if (j['type'] == 'pairing.get' && j['pairingCode'] is! String) return;
       if (j['type'] == 'output.get' &&
           (j['frequency'] is! int || j['volume'] is! int)) {
         return;
@@ -147,6 +148,10 @@ class BleClient {
       alarmRegistered: j['alarmRegistered'] as bool,
     );
   }
+
+  /// 장치 버튼을 누른 사람만 읽을 수 있는 등록 코드.
+  Future<String> pairingCode() async =>
+      (await _request('pairing.get'))['pairingCode'] as String;
 
   Future<OutputSetting> getOutput() async =>
       OutputSetting.fromJson(await _request('output.get'));

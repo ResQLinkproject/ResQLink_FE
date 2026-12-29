@@ -150,14 +150,16 @@ void main() {
     await tap(tester, '장치 연결하기');
     await shot(tester, '05-장치찾기');
     await tap(tester, '연결하기');
-    expect(backend.devices.single['name'], '침실');
-
-    await tap(tester, '듣기 시작');
-    expect(find.bySemanticsLabel(RegExp('버튼을 3초 동안')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('버튼을 3초 동안')), findsWidgets);
+    expect(backend.devices, isEmpty);
     await shot(tester, '06-설정모드-꺼짐');
     fake.enterSetup();
+    await tap(tester, '연결하기');
+    expect(backend.devices.single['name'], '침실');
+    expect(backend.devices.single['pairingCode'], FakeDevice.pairingCode);
+
     fake.registrationDelay = const Duration(seconds: 5);
-    await tap(tester, '다시 듣기');
+    await tap(tester, '듣기 시작');
     await shot(tester, '07-감지기-듣는중');
     await tester.pump(const Duration(seconds: 5));
     await settle(tester);

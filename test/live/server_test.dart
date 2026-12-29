@@ -6,7 +6,8 @@ import 'package:resqlink_app/data/api/api_client.dart';
 import 'package:resqlink_app/data/session.dart';
 import 'package:resqlink_app/domain/models.dart';
 
-/// 실제 서버와 앱 코드가 맞는지 본다. 서버를 켜고 LIVE_API=http://localhost:8091 로 실행한다.
+/// 실제 서버와 앱 코드가 맞는지 본다. 서버를 켜고 LIVE_API=http://localhost:8091,
+/// LIVE_DEVICE와 LIVE_CODE(장치 번호와 등록 코드)를 주고 실행한다.
 void main() {
   final base = Platform.environment['LIVE_API'];
   test('가입부터 기록 조회까지', () async {
@@ -22,7 +23,8 @@ void main() {
       ApiClient(http.Client(), MemorySessionStore(), baseUrl: base).login(phone, 'wrong-password'),
       throwsA(isA<ApiException>().having((e) => e.code, 'code', 'INVALID_CREDENTIALS')),
     );
-    expect((await api.link(deviceId, '침실')).deviceId, deviceId);
+    await expectLater(api.link(deviceId, '침실', 'wrong'), throwsA(isA<ApiException>().having((e) => e.code, 'code', 'INVALID_PAIRING_CODE')));
+    expect((await api.link(deviceId, '침실', Platform.environment['LIVE_CODE']!)).deviceId, deviceId);
     expect(await api.devices(), hasLength(1));
     if (Platform.environment['LIVE_DEVICE'] != null) {
       // 가짜 장치가 연결 뒤에 경보를 울린다.

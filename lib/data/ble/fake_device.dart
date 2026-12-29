@@ -10,6 +10,9 @@ class FakeDevice implements BleTransport {
   final _notifications = StreamController<List<int>>.broadcast();
   final _lines = Lines();
   static const id = 'RQ-0001';
+
+  /// 서버의 시험용 키(application-test.yml)로 만든 값.
+  static const pairingCode = '4cfdb01293816ebb';
   bool connected = false, busy = false, alarmRegistered = false, silent = false;
   String? registrationError;
   bool storageError = false;
@@ -95,6 +98,8 @@ class FakeDevice implements BleTransport {
     if (type == 'output.get') return reply(null, output.toJson());
     if (!setupMode) return reply('SETUP_MODE_REQUIRED');
     switch (type) {
+      case 'pairing.get':
+        return reply(null, {'pairingCode': pairingCode});
       case 'output.set':
       case 'output.preview':
         if (j['frequency'] is! int || j['volume'] is! int) {

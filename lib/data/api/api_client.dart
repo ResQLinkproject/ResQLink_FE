@@ -173,11 +173,11 @@ class ApiClient {
       'guardians': ?guardians,
     },
   );
-  Future<Device> link(String deviceId, String name) => _call(
+  Future<Device> link(String deviceId, String name, String pairingCode) => _call(
     'POST',
     'devices',
     (j) => Device.fromJson(j['data']),
-    body: {'deviceId': deviceId, 'name': name},
+    body: {'deviceId': deviceId, 'name': name, 'pairingCode': pairingCode},
   );
   Future<void> unlink(String id) =>
       _call('DELETE', 'devices/${Uri.encodeComponent(id)}', (_) {});

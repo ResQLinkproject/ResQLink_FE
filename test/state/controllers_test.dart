@@ -96,12 +96,11 @@ void main() {
     s.dispose();
     await pending;
   });
-  test('장치 목록, 이름 변경, 이벤트 페이지, 해제', () async {
+  test('장치 목록, 이벤트 페이지, 해제', () async {
     await api.login('a', 'b');
     final d = DevicesController(api);
     expect(await d.load(), true);
     expect(d.devices.single.lastSeenAt, isNull);
-    await d.link(FakeDevice.id, '방');
     expect(d.devices.single.connected, false);
     final e = EventsController(api, FakeDevice.id, limit: 1);
     expect(await e.load(), true);
@@ -120,6 +119,7 @@ void main() {
     await setup.scan();
     expect(await setup.connect(setup.found.single.id), true);
     expect(await setup.registerAlarm(), false);
+    expect(await setup.link('방'), false);
     fake.enterSetup();
     expect(await setup.registerAlarm(), true);
     expect(setup.info?.alarmRegistered, true);

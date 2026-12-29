@@ -124,10 +124,6 @@ class DevicesController extends Controller {
   Future<bool> load() => _run(() async {
     devices = await api.devices();
   });
-  Future<bool> link(String id, String name) => _run(() async {
-    final device = await api.link(id, name);
-    devices = [device, ...devices.where((d) => d.deviceId != id)];
-  });
   Future<bool> unlink(String id) => _run(() async {
     await api.unlink(id);
     devices = devices.where((d) => d.deviceId != id).toList();
@@ -267,7 +263,7 @@ class SetupController extends Controller {
     output = value;
   });
   Future<bool> link(String name) => _run(() async {
-    linked = await api.link(_device.deviceId, name);
+    linked = await api.link(_device.deviceId, name, await ble.pairingCode());
   });
   @override
   void dispose() {
